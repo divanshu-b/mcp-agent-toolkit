@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="300" viewBox="0 0 880 300" font-family="ui-monospace,Menlo,Consolas,monospace">
+<rect width="880" height="300" rx="12" fill="#0d1117"/>
+<circle cx="28" cy="26" r="6" fill="#f85149"/><circle cx="50" cy="26" r="6" fill="#d29922"/><circle cx="72" cy="26" r="6" fill="#3fb950"/>
+<text x="100" y="31" fill="#8b949e" font-size="14">mcp-agent-toolkit — demo client (stdio)</text>
+<g fill="#c9d1d9" font-size="15">
+<text x="28" y="72"><tspan fill="#3fb950">$</tspan> npm run demo</text>
+<text x="28" y="102">Connected. 6 tools:</text>
+<text x="48" y="128" fill="#79c0ff">prompt_lint · token_cost_estimate · pii_redact</text>
+<text x="48" y="154" fill="#79c0ff">answer_score · json_validate · cron_explain</text>
+<text x="28" y="190"><tspan fill="#d29922">prompt_lint</tspan> "Summarize the document for the user" → score 40</text>
+<text x="48" y="216" fill="#8b949e">⚠ no-output-format  ⚠ unbound-reference  ⚠ too-short</text>
+<text x="28" y="252"><tspan fill="#d29922">answer_score</tspan> grounded + cited answer → <tspan fill="#3fb950">PASS (≥70)</tspan></text>
+<text x="28" y="278"><tspan fill="#d29922">pii_redact</tspan> email / phone / API key → [EMAIL] [PHONE] [API_KEY]</text>
+</g></svg>
