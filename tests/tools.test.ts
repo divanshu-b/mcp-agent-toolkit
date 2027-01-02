@@ -6,6 +6,7 @@ import { redactPii } from "../src/tools/piiRedact.ts";
 import { scoreAnswer } from "../src/tools/scoreAnswer.ts";
 import { validateJson } from "../src/tools/jsonValidate.ts";
 import { explainCron } from "../src/tools/cronExplain.ts";
+import { diffPrompts } from "../src/tools/diffPrompts.ts";
 
 test("prompt_lint flags missing format and unbound reference", () => {
   const r = lintPrompt("Summarize the document for the user");
@@ -71,4 +72,25 @@ test("cron_explain weekday 9am and validation", () => {
 test("cron_explain step fields", () => {
   const r = explainCron("*/30 * * * *", 2, new Date("2026-12-29T00:10:00Z"));
   assert.equal(r.nextRunsUtc[0], "2026-12-29T00:30:00.000Z");
+});
+
+test("diff_prompts reports improvement, fixed rules and token delta", () => {
+  const r = diffPrompts(
+    "Summarize the document for the user",
+    "You are a summariser. Summarize {{document}} and respond with JSON. Example: {\"summary\": \"Short.\"}.",
+  );
+  assert.equal(r.verdict, "improved");
+  assert.ok(r.score.delta > 0);
+  assert.ok(r.issuesFixed.includes("no-output-format"));
+  assert.ok(r.issuesFixed.includes("unbound-reference"));
+  assert.equal(r.issuesIntroduced.length, 0);
+  assert.ok(r.tokens.after > r.tokens.before);
+});
+
+test("diff_prompts identical prompts are unchanged; worse prompt regresses", () => {
+  const p = "You are a support agent. Answer using {{context}}. Respond with JSON. Example: {\"answer\": \"ok\"}.";
+  assert.equal(diffPrompts(p, p).verdict, "unchanged");
+  const worse = diffPrompts(p, "Answer the user maybe");
+  assert.ok(worse.score.delta < 0);
+  assert.ok(worse.issuesIntroduced.includes("no-output-format"));
 });

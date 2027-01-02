@@ -8,6 +8,7 @@ import { redactPii } from "./tools/piiRedact.js";
 import { scoreAnswer } from "./tools/scoreAnswer.js";
 import { validateJson } from "./tools/jsonValidate.js";
 import { explainCron } from "./tools/cronExplain.js";
+import { diffPrompts } from "./tools/diffPrompts.js";
 
 const asText = (value: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(value, null, 2) }] });
 
@@ -65,6 +66,15 @@ export function createServer(): McpServer {
     try { return asText(explainCron(expression, count ?? 5)); }
     catch (e) { return { content: [{ type: "text" as const, text: `Error: ${(e as Error).message}` }], isError: true }; }
   });
+
+  server.registerTool("diff_prompts", {
+    title: "Compare two prompt versions",
+    description: "Diff a before/after prompt pair: lint score delta, lint rules fixed vs introduced, and token delta. A deterministic pre-ship gate, not an eval substitute.",
+    inputSchema: {
+      before: z.string().describe("Current prompt version"),
+      after: z.string().describe("Proposed prompt version"),
+    },
+  }, async ({ before, after }) => asText(diffPrompts(before, after)));
 
   return server;
 }

@@ -21,6 +21,7 @@ const demos: [string, Record<string, unknown>][] = [
   ["answer_score", { answer: "Refunds are issued within 5 days [1].", expectedKeywords: ["refund", "5 days"], context: "Refunds are issued within 5 days of approval." }],
   ["json_validate", { json: "```json\n{\"score\": 9}\n```", schema: { type: "object", required: ["score"], properties: { score: { type: "number", minimum: 0, maximum: 10 } } } }],
   ["cron_explain", { expression: "0 9 * * 1-5", count: 3 }],
+  ["diff_prompts", { before: "Summarize the document for the user", after: "You are a summariser. Summarize {{document}} in JSON format. Example: {\"summary\": \"...\"}." }],
 ];
 for (const [name, args] of demos) {
   const result = await client.callTool({ name, arguments: args });
